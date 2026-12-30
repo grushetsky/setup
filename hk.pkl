@@ -1,10 +1,13 @@
-amends "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Builtins.pkl"
-// Using a coding agent? See https://hk.jdx.dev/agents
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local dictionaryFile = "dictionary.txt"
+local commandHarperCliLint = "harper-cli lint --user-dict-path \(dictionaryFile)"
 
 local linters = new Mapping {
   ["harper"] = (Builtins.harper) {
-    exclude = List("*.sh", ".gitignore", "hk.pkl")
+    check = "\(commandHarperCliLint) {{files}}"
+    exclude = List(".gitignore", "dictionary.txt", "hk.pkl")
   }
 
   ["mise"] = Builtins.mise
@@ -26,7 +29,9 @@ hooks {
   ["commit-msg"] {
     steps {
       ["check_conventional_commit"] = Builtins.check_conventional_commit
-      ["harper_commit_message"] = Builtins.harper_commit_message
+      ["harper_commit_message"] = (Builtins.harper_commit_message) {
+        check = "\(commandHarperCliLint) --ignore SentenceCapitalization {{commit_msg_file}}"
+      }
     }
   }
 }
