@@ -10,8 +10,8 @@ DOTFILES_REPO_URL="https://$GITHUB_HOST/$GITHUB_USERNAME/$DOTFILES_REPO.git"
 # Install mise if needed
 if ! command -v mise >/dev/null 2>&1; then
   curl -fsSL https://mise.run | sh
+  export PATH="$HOME/.local/bin:$PATH"
 fi
-export PATH="$HOME/.local/bin:$PATH"
 
 # Use mise-managed `gh` for GitHub authentication
 if ! mise exec gh@latest -- gh auth status --hostname $GITHUB_HOST >/dev/null 2>&1; then
