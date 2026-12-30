@@ -1,8 +1,11 @@
 #!/bin/sh
 set -eou pipefail
 
-DOTFILES_REPO="${DOTFILES_REPO:-username/dotfiles}"
+GITHUB_HOST="github.com"
+GITHUB_USERNAME="${GITHUB_USERNAME:-grushetsky}"
+DOTFILES_REPO="${DOTFILES_REPO:-dotfiles}"
 DOTFILES_BRANCH="${DOTFILES_BRANCH:-main}"
+DOTFILES_REPO_URL="https://$GITHUB_HOST/$GITHUB_USERNAME/$DOTFILES_REPO.git"
 
 # Install mise if needed
 if ! command -v mise >/dev/null 2>&1; then
@@ -11,12 +14,12 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 
 # Use mise-managed `gh` for GitHub authentication
-if ! mise exec gh@latest -- gh auth status --hostname github.com >/dev/null 2>&1; then
-    mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
+if ! mise exec gh@latest -- gh auth status --hostname $GITHUB_HOST >/dev/null 2>&1; then
+    mise exec gh@latest -- gh auth login --hostname $GITHUB_HOST --git-protocol https --web
 else
-    echo "User was already authenticated on GitHub."
+    echo "User has already been authenticated on GitHub."
 fi
-mise exec gh@latest -- gh auth setup-git --hostname github.com
+mise exec gh@latest -- gh auth setup-git --hostname $GITHUB_HOST
 
 # Git is still required for the actual repository checkout
 if ! command -v git >/dev/null 2>&1; then
@@ -28,9 +31,9 @@ cd "$HOME"
 
 if [ ! -d "$HOME/.git" ]; then
   git init -b "$DOTFILES_BRANCH"
-  git remote add origin "https://github.com/$DOTFILES_REPO.git"
+  git remote add origin "$DOTFILES_REPO_URL"
 else
-  git remote set-url origin "https://github.com/$DOTFILES_REPO.git"
+  git remote set-url origin "$DOTFILES_REPO_URL"
 fi
 
 git fetch origin
